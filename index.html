@@ -22,7 +22,7 @@ button{font:inherit;color:#fff;background:#0007;border:1px solid #fff6;border-ra
 .pad{position:fixed;bottom:18px;display:flex;gap:10px;direction:ltr}
 .pad button{width:68px;height:68px;font-size:26px}
 #L{left:14px}#R{right:14px;align-items:flex-end}
-.pad button.on{background:#e8761a}
+.pad button.on{background:#e8761a} .pad button[data-k="brake"]{background:#b3261e;border-color:#ffb4a9} .pad button[data-k="brake"].on{background:#ff3b30;box-shadow:0 0 14px #ff3b30}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#c9a477;color:#3a2410;font-size:22px;text-align:center;padding:20px}
 @media (max-width:460px){.pad{gap:6px}.pad button{width:58px;height:62px}#L{left:8px}#R{right:8px}#stats{top:54px}}
 #map{position:fixed;top:58px;left:10px;width:128px;height:128px;border-radius:14px;border:2px solid #fffb;box-shadow:0 2px 10px #0007;cursor:pointer}
@@ -39,7 +39,7 @@ button{font:inherit;color:#fff;background:#0007;border:1px solid #fff6;border-ra
 <canvas id="map" width="360" height="360"></canvas>
 <div id="list"></div>
 <div class="pad" id="L"><button data-k="left">◀</button><button data-k="right">▶</button></div>
-<div class="pad" id="R"><button data-k="drift">⟲</button><button data-k="back">▼</button><button data-k="gas">▲</button></div>
+<div class="pad" id="R"><button data-k="drift">⟲</button><button data-k="back">▼</button><button data-k="gas">▲</button><button data-k="brake" aria-label="فرامل">🛑</button></div>
 <button class="hud" id="horn">📯</button>
 <div id="load">جاري تحضير الصحراء…</div>
 <script>
@@ -53428,7 +53428,7 @@ $('bf').onclick=()=>$('list').style.display=$('list').style.display==='block'?'n
 
 /* input */
 const key={};
-const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'back',KeyS:'back',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'drift'};
+const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'back',KeyS:'back',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'drift',ShiftLeft:'brake',ShiftRight:'brake',KeyB:'brake'};
 addEventListener('keydown',e=>{if(map[e.code]){key[map[e.code]]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{if(map[e.code])key[map[e.code]]=false});
 addEventListener('blur',()=>{for(const k in key)key[k]=false});
@@ -53548,6 +53548,7 @@ function update(dt){
  if(onG){
   if(key.gas)fwd+=skins[skin].power*dt;
   if(key.back)fwd-=(fwd>1?24:8)*dt;
+  if(key.brake)fwd-=Math.sign(fwd)*Math.min(Math.abs(fwd),38*dt);
   fwd-=(hf-hb)/2.9*11*dt;side-=(hr-hl)/2*7*dt;
   fwd-=fwd*(.22+Math.abs(fwd)*.006)*dt;
   side*=Math.exp(-(key.drift?1.1:4.5)*dt);
